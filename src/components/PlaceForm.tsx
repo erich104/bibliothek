@@ -17,6 +17,7 @@ import { parseMapsInput } from "../utils/mapsLink";
 import { placeColor, safeColor } from "../utils/colors";
 import MapFlyTo from "./MapFlyTo";
 import type { FlyTarget } from "./MapFlyTo";
+import { resolveShortLink } from "../utils/helper";
 
 const WORLD: [number, number] = [25, 10];
 
@@ -117,16 +118,31 @@ export default function PlaceForm({
   }
 
   // Google-Maps-Link oder Koordinaten übernehmen. Gibt true zurück, wenn es einer war.
-  async function applyMapsInput(text: string): Promise<boolean> {
+  async function applyMapsInput(
+    text: string,
+    resolved = false
+  ): Promise<boolean> {
     const r = parseMapsInput(text);
     if (r.kind === "none") return false;
     setResults([]);
+
     if (r.kind === "short") {
+      if (!resolved) {
+        // Kurzlink über den Helfer in die lange Adresse auflösen
+        setSearchInfo("Kurzlink wird aufgelöst …");
+        try {
+          const long = await resolveShortLink(text.trim());
+          if (await applyMapsInput(long, true)) return true;
+        } catch {
+          // weiter mit dem Hinweis unten
+        }
+      }
       setSearchInfo(
-        "Dieser Link ist ein Kurzlink ohne Koordinaten. Öffne ihn im Browser und kopiere die lange Adresse aus der Adresszeile, oder drücke in Google Maps lange auf den Ort und kopiere die Koordinaten."
+        "Dieser Link enthält keine Koordinaten, die die App lesen kann. Öffne den Ort in Google Maps und kopiere die Adresse aus der Adresszeile, oder drücke lange auf den Ort und kopiere die Koordinaten."
       );
       return true;
     }
+
     pick(r.lat, r.lng);
     setFly({ lat: r.lat, lng: r.lng });
     if (r.name && !name.trim()) setName(r.name);
@@ -137,7 +153,7 @@ export default function PlaceForm({
       if (c) setCountry((prev) => (prev.trim() ? prev : c));
     }
     return true;
-  }
+  }  
 
   async function doSearch() {
     if (!query.trim()) return;

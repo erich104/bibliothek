@@ -18,6 +18,8 @@ import Todos from "./pages/Todos";
 import Contracts from "./pages/Contracts";
 import Costs from "./pages/Costs";
 import SettingsPage from "./pages/SettingsPage";
+import { applyTheme } from "./utils/theme";
+import { setHelperUrl } from "./utils/helper";
 
 type Tab =
   | "home"
@@ -98,6 +100,16 @@ export default function App() {
     document.addEventListener("visibilitychange", onHide);
     return () => document.removeEventListener("visibilitychange", onHide);
   }, []);
+
+  // Gewähltes Design anwenden (aus der Konfiguration, gilt für alle Geräte)
+  useEffect(() => {
+    const theme = library?.settings.theme;
+    if (theme) applyTheme(theme);
+  }, [library?.settings.theme]);
+  // Adresse des Cloudflare-Helfers (für Rezept-Import und Maps-Kurzlinks)
+  useEffect(() => {
+    setHelperUrl(library?.settings.helperUrl);
+  }, [library?.settings.helperUrl]);  
 
   function handleLogin() {
     sessionStorage.removeItem("pending_library");
@@ -259,7 +271,7 @@ export default function App() {
 
   return (
     <div className="container">
-      <div className="row" style={{ alignItems: "center" }}>
+      <div className="row app-header" style={{ alignItems: "center" }}>
         <h1 style={{ margin: 0 }}>Basislager</h1>
         <button onClick={handleLogout}>Abmelden</button>
       </div>
@@ -269,6 +281,7 @@ export default function App() {
           <button
             key={t.id}
             className={tab === t.id ? "active" : ""}
+            data-tab={t.id}
             onClick={() => setTab(t.id)}
           >
             {t.label}

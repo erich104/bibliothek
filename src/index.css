@@ -671,3 +671,472 @@ ul.cards li,
   flex: 0 0 100px;
   width: 100px;
 }
+
+/* ================================================================
+   DESIGNS (in der Konfiguration umschaltbar)
+   Dieser Block muss GANZ UNTEN in der Datei stehen.
+   ================================================================ */
+
+/* ---- Auswahl in der Konfiguration ---- */
+
+.theme-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.theme-option input {
+  width: auto;
+  margin: 0;
+}
+
+.theme-option .grow {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.theme-swatches {
+  display: flex;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
+.theme-swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+}
+
+/* ---- Konfetti (nur im Design "Lagerfeuer") ---- */
+
+.confetti-piece {
+  position: fixed;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 2000;
+  animation: confetti 0.7s ease-out forwards;
+}
+
+@keyframes confetti {
+  from {
+    transform: translate(0, 0) scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--dx), calc(var(--dy) + 30px)) scale(0.6) rotate(240deg);
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ---- Werte der Designs ---- */
+
+html[data-theme="paper"] {
+  --bg: #f7f6f2;
+  --text: #1f2937;
+  --card: #ffffff;
+  --border: #e5e2d9;
+  --line: #ece9e0;
+  --muted: #6b7280;
+  --accent: #2f6f4f;
+  --accent-text: #ffffff;
+  --link: #2f6f4f;
+  --radius: 6px;
+  --radius-sm: 4px;
+  --bw: 1px;
+  --shadow: none;
+  --shadow-btn: none;
+  --pos: #2f6f4f;
+  --neg: #b42318;
+  --warn: #b45309;
+  --soon-bg: #fdf3e1;
+  --urgent-bg: #fbe4e1;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+html[data-theme="night"] {
+  color-scheme: dark;
+  --bg: #0b1220;
+  --text: #e5e7eb;
+  --card: #151f33;
+  --border: #2a3a57;
+  --line: #22314d;
+  --muted: #94a3b8;
+  --accent: #fbbf24;
+  --accent-text: #111827;
+  --link: #22d3ee;
+  --radius: 16px;
+  --radius-sm: 12px;
+  --bw: 1px;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-btn: none;
+  --pos: #34d399;
+  --neg: #f87171;
+  --warn: #fbbf24;
+  --soon-bg: #3a2e12;
+  --urgent-bg: #431c1c;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+html[data-theme="sticker"] {
+  --bg: #fff7e6;
+  --text: #2b2d42;
+  --card: #ffffff;
+  --border: #2b2d42;
+  --line: #f0e3c8;
+  --muted: #6c6f85;
+  --accent: #ff6b6b;
+  --accent-text: #ffffff;
+  --link: #7b6cf6;
+  --radius: 20px;
+  --radius-sm: 14px;
+  --bw: 2px;
+  --shadow: 4px 4px 0 #2b2d42;
+  --shadow-btn: 2px 2px 0 #2b2d42;
+  --pos: #0f9d8a;
+  --neg: #e03131;
+  --warn: #d9480f;
+  --soon-bg: #ffe8a3;
+  --urgent-bg: #ffc9c9;
+  --font: ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Nunito", system-ui, sans-serif;
+}
+
+/* ---- Gemeinsame Regeln aller Designs ---- */
+
+:where(html[data-theme]) body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+}
+
+:where(html[data-theme]) a {
+  color: var(--link);
+}
+
+:where(html[data-theme]) input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+:where(html[data-theme]) select,
+:where(html[data-theme]) textarea {
+  background: var(--card);
+  color: var(--text);
+  border: var(--bw) solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+:where(html[data-theme]) ::placeholder {
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+:where(html[data-theme]) input[type="checkbox"],
+:where(html[data-theme]) input[type="radio"] {
+  accent-color: var(--accent);
+}
+
+:where(html[data-theme]) button,
+:where(html[data-theme]) .filebutton {
+  background: var(--card);
+  color: var(--text);
+  border: var(--bw) solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-btn);
+}
+
+:where(html[data-theme]) button.primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
+:where(html[data-theme]) .tabs button.active,
+:where(html[data-theme]) .tag.active {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
+:where(html[data-theme]) .tag {
+  background: var(--card);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+:where(html[data-theme]) .prio-btn {
+  background: var(--card);
+  border-color: var(--border);
+  color: var(--muted);
+}
+
+:where(html[data-theme]) .home-section,
+:where(html[data-theme]) details.settings-group,
+:where(html[data-theme]) ul.cards li,
+:where(html[data-theme]) .theme-option {
+  background: var(--card);
+  border: var(--bw) solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+:where(html[data-theme]) ul.cards li:hover {
+  border-color: var(--accent);
+}
+
+:where(html[data-theme]) .cal-cell {
+  background: var(--card);
+  border: var(--bw) solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: none;
+}
+
+:where(html[data-theme]) .cal-cell.today {
+  border-color: var(--accent);
+}
+
+:where(html[data-theme]) .cal-cell.selected {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+
+:where(html[data-theme]) .muted,
+:where(html[data-theme]) .cal-dow,
+:where(html[data-theme]) .cost-sub,
+:where(html[data-theme]) .done {
+  color: var(--muted);
+}
+
+:where(html[data-theme]) .todo-item {
+  border-bottom-color: var(--line);
+}
+
+:where(html[data-theme]) .sum-row {
+  border-top-color: var(--line);
+}
+
+:where(html[data-theme]) .pos {
+  color: var(--pos);
+}
+
+:where(html[data-theme]) .neg {
+  color: var(--neg);
+}
+
+:where(html[data-theme]) .warn {
+  color: var(--warn);
+}
+
+:where(html[data-theme]) .todo-item.due-soon {
+  background: var(--soon-bg);
+}
+
+:where(html[data-theme]) .todo-item.due-urgent {
+  background: var(--urgent-bg);
+}
+
+/* ---- Schlicht ---- */
+
+:where(html[data-theme="paper"]) h1 {
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+:where(html[data-theme="paper"]) h2,
+:where(html[data-theme="paper"]) h3 {
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+:where(html[data-theme="paper"]) .tabs {
+  gap: 2px;
+  border-bottom: 1px solid var(--border);
+}
+
+:where(html[data-theme="paper"]) .tabs button {
+  padding: 8px 10px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+}
+
+:where(html[data-theme="paper"]) .tabs button.active {
+  background: transparent;
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* ---- Nachtkarte ---- */
+
+:where(html[data-theme="night"]) h1,
+:where(html[data-theme="night"]) h2,
+:where(html[data-theme="night"]) h3 {
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+:where(html[data-theme="night"]) .container {
+  padding-bottom: 92px;
+}
+
+/* Navigation als feste Leiste unten, seitlich wischbar */
+:where(html[data-theme="night"]) .tabs {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  margin: 0 !important;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+  gap: 6px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  background: rgba(11, 18, 32, 0.96);
+  border-top: 1px solid var(--border);
+}
+
+:where(html[data-theme="night"]) .tabs button {
+  flex: 0 0 auto;
+  border-radius: 999px;
+}
+
+html[data-theme="night"] .home-section,
+html[data-theme="night"] details.settings-group {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--card), var(--card)) padding-box,
+    linear-gradient(135deg, #fbbf24, #22d3ee) border-box;
+}
+
+/* Große Zahlen in den Kosten */
+:where(html[data-theme="night"]) .sum-row span:last-child {
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+:where(html[data-theme="night"]) summary.month-summary strong {
+  font-size: 1.15rem;
+}
+
+/* Dunkle Karte */
+html[data-theme="night"] .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+}
+
+html[data-theme="night"] .leaflet-container {
+  background: #1b2436;
+}
+
+html[data-theme="night"] .leaflet-popup-content-wrapper,
+html[data-theme="night"] .leaflet-popup-tip {
+  background: var(--card);
+  color: var(--text);
+}
+
+/* ---- Lagerfeuer ---- */
+
+:where(html[data-theme="sticker"]) body {
+  background-image: radial-gradient(#f0e3c8 1.5px, transparent 1.5px);
+  background-size: 22px 22px;
+}
+
+:where(html[data-theme="sticker"]) h1 {
+  font-size: 1.8rem;
+  font-weight: 800;
+}
+
+:where(html[data-theme="sticker"]) h2,
+:where(html[data-theme="sticker"]) h3 {
+  font-weight: 800;
+}
+
+:where(html[data-theme="sticker"]) button {
+  font-weight: 700;
+}
+
+:where(html[data-theme="sticker"]) button:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+:where(html[data-theme="sticker"]) .tag {
+  box-shadow: 1px 1px 0 var(--border);
+}
+
+:where(html[data-theme="sticker"]) .tabs button {
+  font-weight: 700;
+}
+
+:where(html[data-theme="sticker"]) .tabs button[data-tab="home"]::before {
+  content: "🏕️ ";
+}
+:where(html[data-theme="sticker"]) .tabs button[data-tab="recipes"]::before {
+  content: "🍳 ";
+}
+:where(html[data-theme="sticker"]) .tabs button[data-tab="travel"]::before {
+  content: "🗺️ ";
+}
+:where(html[data-theme="sticker"]) .tabs button[data-tab="calendar"]::before {
+  content: "📅 ";
+}
+:where(html[data-theme="sticker"]) .tabs button[data-tab="todos"]::before {
+  content: "✅ ";
+}
+:where(html[data-theme="sticker"]) .tabs button[data-tab="contracts"]::before {
+  content: "📄 ";
+}
+:where(html[data-theme="sticker"]) .tabs button[data-tab="costs"]::before {
+  content: "💶 ";
+}
+:where(html[data-theme="sticker"]) .tabs button[data-tab="settings"]::before {
+  content: "⚙️ ";
+}
+
+/* Gemalte Berge in der Kopfzeile */
+:where(html[data-theme="sticker"]) .app-header {
+  padding-bottom: 46px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 60' preserveAspectRatio='none'%3E%3Cpath d='M0 60 L50 22 L90 46 L150 6 L220 52 L280 20 L330 44 L400 14 L400 60 Z' fill='%234ecdc4'/%3E%3Cpath d='M0 60 L70 38 L120 54 L190 30 L260 58 L340 36 L400 52 L400 60 Z' fill='%23ffd23f'/%3E%3C/svg%3E")
+    no-repeat bottom center / 100% 56px;
+}
+
+:where(html[data-theme="sticker"]) input[type="checkbox"]:checked {
+  animation: pop 0.25s ease-out;
+}
+
+/* ---- Drucken (PDF eines Rezepts): immer schwarz auf weiß ---- */
+@media print {
+  html[data-theme] body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  html[data-theme] .print-area,
+  html[data-theme] .print-area * {
+    color: #000 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+}

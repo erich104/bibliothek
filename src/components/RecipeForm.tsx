@@ -5,6 +5,7 @@ import { resizeImage } from "../utils/image";
 
 type Props = {
   initial?: Recipe;
+  isNew?: boolean;  
   categories: string[];
   onSave: (recipe: Recipe) => void;
   onCancel: () => void;
@@ -12,6 +13,7 @@ type Props = {
 
 export default function RecipeForm({
   initial,
+  isNew,
   categories,
   onSave,
   onCancel,
@@ -104,7 +106,13 @@ export default function RecipeForm({
 
   return (
     <form onSubmit={handleSubmit}>
-      <h2>{initial ? "Rezept bearbeiten" : "Neues Rezept"}</h2>
+      <h2>
+        {isNew
+          ? "Importiertes Rezept prüfen"
+          : initial
+            ? "Rezept bearbeiten"
+            : "Neues Rezept"}
+      </h2>
 
       <label>
         Kategorie

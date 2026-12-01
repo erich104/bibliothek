@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Recipe } from "../models/types";
 import RecipeForm from "../components/RecipeForm";
+import RecipeImport from "../components/RecipeImport";
 
 type Props = {
   recipes: Recipe[];
@@ -12,7 +13,8 @@ type Props = {
 
 type View =
   | { type: "list" }
-  | { type: "form"; recipe?: Recipe }
+  | { type: "import" }
+  | { type: "form"; recipe?: Recipe; isNew?: boolean }
   | { type: "detail"; id: string };
 
 export default function Recipes({
@@ -26,7 +28,10 @@ export default function Recipes({
   const [search, setSearch] = useState("");
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
-    const [shopMsg, setShopMsg] = useState<{ id: string; text: string } | null>(null);
+  const [shopMsg, setShopMsg] = useState<{ id: string; text: string } | null>(
+    null
+  );
+
   const allTags = Array.from(new Set(recipes.flatMap((r) => r.tags))).sort();
 
   const filtered = recipes
@@ -78,16 +83,30 @@ export default function Recipes({
     });
   }
 
+  // Rezept aus Link oder Text importieren
+  if (view.type === "import") {
+    return (
+      <RecipeImport
+        categories={categories}
+        onCancel={() => setView({ type: "list" })}
+        onImported={(draft) =>
+          setView({ type: "form", recipe: draft, isNew: true })
+        }
+      />
+    );
+  }
+
   // Formular
   if (view.type === "form") {
     return (
       <RecipeForm
         initial={view.recipe}
+        isNew={view.isNew}
         categories={categories}
         onSave={saveRecipe}
         onCancel={() =>
           setView(
-            view.recipe
+            view.recipe && !view.isNew
               ? { type: "detail", id: view.recipe.id }
               : { type: "list" }
           )
@@ -184,7 +203,8 @@ export default function Recipes({
             </p>
           )}
         </div>
-              {recipe.ingredients.length > 0 && (
+
+        {recipe.ingredients.length > 0 && (
           <div className="no-print" style={{ marginTop: 16 }}>
             <button className="primary" onClick={() => addShopping(recipe)}>
               🛒 Zutaten auf die Einkaufsliste
@@ -197,6 +217,7 @@ export default function Recipes({
             )}
           </div>
         )}
+
         <div className="row no-print" style={{ marginTop: 16 }}>
           <button onClick={() => setView({ type: "form", recipe })}>
             Bearbeiten
@@ -219,6 +240,9 @@ export default function Recipes({
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
+        <button onClick={() => setView({ type: "import" })}>
+          Aus Link importieren
+        </button>
         <button className="primary" onClick={() => setView({ type: "form" })}>
           + Neues Rezept
         </button>
@@ -269,7 +293,7 @@ export default function Recipes({
       {filtered.length === 0 && (
         <p className="muted">
           {recipes.length === 0
-            ? "Noch keine Rezepte. Lege dein erstes an!"
+            ? "Noch keine Rezepte. Lege dein erstes an oder importiere eins!"
             : "Keine Treffer."}
         </p>
       )}

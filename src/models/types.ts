@@ -141,12 +141,16 @@ export type ExpenseEntry = {
   createdAt: string;
 };
 
+export type ThemeId = "standard" | "paper" | "night" | "sticker";
+
 export type Settings = {
   recipeCategories: string[];
   placeLabels: PlaceLabel[];
   eventCategories: EventCategory[];
   costGroups: string[];
   variableCostGroups: string[]; // Teilmenge von costGroups, die variabel sind
+  theme?: ThemeId; // gewähltes Design (fehlt = Standard)
+  helperUrl?: string; // Adresse des Cloudflare-Helfers (optional)
 };
 
 export type Library = {
@@ -278,6 +282,8 @@ export function normalizeLibrary(
         : [...DEFAULT_COST_GROUPS],
       // Bei bestehenden Daten bleiben zunächst alle Gruppen Festkosten
       variableCostGroups: Array.isArray(variableGroups) ? variableGroups : [],
+      theme: d.settings?.theme,   
+      helperUrl: d.settings?.helperUrl, 
     },
   };
 }

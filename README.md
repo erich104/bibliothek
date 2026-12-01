@@ -34,12 +34,10 @@ Läuft im Browser und lässt sich als App auf Handy, Tablet und Laptop installie
 - **To-Do**: zusätzlich eine **Wunschliste** für langfristige Wünsche
 - **Kosten**: Kostengruppen als **Festkosten** (Vorlage) oder **variabel** (Einzelposten mit Verwendungszweck und Betrag)
 - **Backup**: gesamt oder **pro Bereich** (z. B. nur Kalender), Import auch eines einzelnen Bereichs aus einem Gesamtbackup
+- **Rezept-Import** per Link (über den Cloudflare-Helfer, liest schema.org/Recipe) und per Text; Maps-Kurzlinks werden aufgelöst
 
 ### Geplant
 
-
-
-3. Rezept-Import per Link (braucht eine kleine Zwischenstation, z. B. Cloudflare Worker)
 4. Offline-Lesemodus (lokale Kopie der Daten, bewusste Entscheidung nötig)
 5. Google-Kalender anzeigen, Google-Maps-Import für Orte
 6. Portionen umrechnen, wiederkehrende To-Dos
@@ -53,6 +51,7 @@ Läuft im Browser und lässt sich als App auf Handy, Tablet und Laptop installie
 - Karte: Leaflet + OpenStreetMap, Ortssuche über Nominatim
 - Hosting: GitHub Pages (automatisch per GitHub Actions bei jedem Push auf `main`)
 - PWA: `public/manifest.webmanifest`, `public/sw.js` (Service Worker, speichert nur App-Dateien)
+- Cloudflare Worker "basislager-helfer" (kostenloser Tarif): holt Webseiten/Bilder, löst Google-Kurzlinks auf; antwortet nur für die Basislager-Adresse. Adresse in der Konfiguration → Import.
 
 ## Projektstruktur
 
@@ -133,6 +132,7 @@ Beim ersten Login erscheint "Google hat diese App nicht überprüft": unter "Erw
 - GitHub-Konto mit Zwei-Faktor-Authentifizierung schützen (wer pushen kann, kann den App-Code ändern)
 - Backup-Dateien (`bibliothek-backup-*.json`,`basislager-*.json`) und `.env` nie hochladen (stehen in `.gitignore`)
 - Keine IBAN, Passwörter oder Vertragsnummern in Notizen speichern
+- Der Cloudflare-Helfer sollte per Zwei-Faktor-Anmeldung geschützt sein; der Code liegt nur bei Cloudflare, nicht im Repository.
 
 ## Entscheidungen
 

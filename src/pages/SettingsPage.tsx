@@ -3,6 +3,8 @@ import type { ChangeEvent, FormEvent } from "react";
 import type { Library } from "../models/types";
 import { safeColor } from "../utils/colors";
 import BackupSection from "../components/BackupSection";
+import { loadSavedTheme, THEMES } from "../utils/theme";
+import HelperSettings from "../components/HelperSettings";
 
 type Props = {
   library: Library;
@@ -241,7 +243,46 @@ export default function SettingsPage({
   return (
     <div>
       <h2>Konfiguration</h2>
-
+      <HelperSettings library={library} onChange={onChange} />      
+      <details className="settings-group">
+        <summary>Design</summary>
+        <div className="settings-body">
+          <p className="muted">
+            Das Design gilt für alle deine Geräte. Du kannst jederzeit wechseln.
+          </p>
+          {THEMES.map((t) => {
+            const current = library.settings.theme ?? loadSavedTheme();
+            return (
+              <label className="theme-option" key={t.id}>
+                <input
+                  type="radio"
+                  name="theme"
+                  checked={current === t.id}
+                  onChange={() =>
+                    onChange({
+                      ...library,
+                      settings: { ...library.settings, theme: t.id },
+                    })
+                  }
+                />
+                <span className="grow">
+                  <strong>{t.label}</strong>
+                  <span className="muted"> · {t.description}</span>
+                </span>
+                <span className="theme-swatches">
+                  {t.colors.map((c) => (
+                    <span
+                      key={c}
+                      className="theme-swatch"
+                      style={{ background: c }}
+                    />
+                  ))}
+                </span>
+              </label>
+            );
+          })}
+        </div>
+      </details>
       <details className="settings-group">
         <summary>Rezepte</summary>
         <div className="settings-body">
