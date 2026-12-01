@@ -1,4 +1,5 @@
 import { useState } from "react";
+import type { KeyboardEvent } from "react";
 import type {
   Budget,
   ExpenseEntry,
@@ -8,8 +9,10 @@ import type {
 import AmountInput from "../components/AmountInput";
 import {
   euro,
+  INCOME_GROUP,
   MONTH_NAMES,
   NO_GROUP,
+  OTHER_EXPENSE_GROUP,
   summarizeMonth,
   ymKey,
 } from "../utils/costs";
@@ -90,7 +93,7 @@ export default function Costs({ library, onChange }: Props) {
     updateMonth(ym, { ...plan, expenses });
   }
 
-  // ---- Einzelposten variabler Gruppen ----
+  // ---- Einzelposten (variable Gruppen, weitere Einnahmen, sonstige Ausgaben) ----
   function addEntry(ym: string, group: string, label: string, amount: number) {
     const entry: ExpenseEntry = {
       id: crypto.randomUUID(),
@@ -166,7 +169,7 @@ export default function Costs({ library, onChange }: Props) {
             />
           </div>
           <div className="cost-row">
-            <span className="label">Sonstige Einnahmen</span>
+            <span className="label">Sonstige Einnahmen (regelmäßig)</span>
             <AmountInput
               key={`t-other-${tpl.otherIncome}`}
               value={tpl.otherIncome}
@@ -195,22 +198,20 @@ export default function Costs({ library, onChange }: Props) {
           ))}
           {variableGroups.length > 0 && (
             <p className="muted">
-              Variable Gruppen ({variableGroups.join(", ")}) hast du keine
+              Variable Gruppen ({variableGroups.join(", ")}) haben keine
               Vorlage: Dort trägst du im jeweiligen Monat einzelne Posten ein.
             </p>
           )}
         </div>
       </details>
 
-      {/* Monate */}
+      {/* Monate (alle zu Beginn zugeklappt) */}
       {summaries.map((s, i) => {
         const month1 = i + 1;
         const ym = ymKey(year, month1);
         const plan = budget.months[ym] ?? {};
-        const isCurrent =
-          year === now.getFullYear() && month1 === now.getMonth() + 1;
         return (
-          <details className="settings-group" key={ym} open={isCurrent}>
+          <details className="settings-group" key={ym}>
             <summary className="month-summary">
               <span>{MONTH_NAMES[i]}</span>
               <span className="muted">
@@ -237,7 +238,7 @@ export default function Costs({ library, onChange }: Props) {
                 />
               </div>
               <div className="cost-row">
-                <span className="label">Sonstige Einnahmen</span>
+                <span className="label">Sonstige Einnahmen (regelmäßig)</span>
                 <AmountInput
                   key={`${ym}-other-${plan.otherIncome}`}
                   value={plan.otherIncome}
@@ -250,39 +251,29 @@ export default function Costs({ library, onChange }: Props) {
                   onCommit={(v) => setMonthField(ym, "otherIncome", v)}
                 />
               </div>
+              <EntryBlock
+                title="Weitere Einnahmen"
+                hint="einmalig"
+                total={s.incomeEntrySum}
+                entries={s.incomeEntries}
+                onAdd={(label, amount) => addEntry(ym, INCOME_GROUP, label, amount)}
+                onRemove={removeEntry}
+              />
 
               <h3>Ausgaben</h3>
               {s.groups.map((g) => {
                 if (g.variable) {
                   return (
                     <div key={g.name}>
-                      <div className="cost-row">
-                        <span className="label">
-                          {g.name}
-                          <span className="muted">
-                            {" "}
-                            · variabel · gesamt {euro(g.total)}
-                          </span>
-                        </span>
-                      </div>
-                      {g.entries.map((e) => (
-                        <div className="entry-line" key={e.id}>
-                          <span className="label">{e.label}</span>
-                          <span>{euro(e.amount)}</span>
-                          <button
-                            className="small-x"
-                            title="Posten entfernen"
-                            aria-label={`Posten ${e.label} entfernen`}
-                            onClick={() => removeEntry(e.id)}
-                          >
-                            ✕
-                          </button>
-                        </div>
-                      ))}
-                      <EntryAdder
+                      <EntryBlock
+                        title={g.name}
+                        hint="variabel"
+                        total={g.total}
+                        entries={g.entries}
                         onAdd={(label, amount) =>
                           addEntry(ym, g.name, label, amount)
                         }
+                        onRemove={removeEntry}
                       />
                       {g.contracts.map((c) => (
                         <div className="cost-sub" key={c.id}>
@@ -325,6 +316,16 @@ export default function Costs({ library, onChange }: Props) {
                   </div>
                 );
               })}
+              <EntryBlock
+                title="Sonstige Ausgaben"
+                hint="einmalig"
+                total={s.otherExpenseSum}
+                entries={s.otherExpenseEntries}
+                onAdd={(label, amount) =>
+                  addEntry(ym, OTHER_EXPENSE_GROUP, label, amount)
+                }
+                onRemove={removeEntry}
+              />
 
               <div className="sum-row">
                 <span>Einnahmen</span>
@@ -348,14 +349,61 @@ export default function Costs({ library, onChange }: Props) {
       <p className="muted">
         Bei Festkosten übernehmen leere Felder die Vorlage (grauer Wert), ein
         eingetragener Wert gilt nur für den jeweiligen Monat. Bei variablen
-        Gruppen trägst du einzelne Posten mit Verwendungszweck und Betrag ein.
-        Vertragskosten kommen automatisch dazu.
+        Gruppen, weiteren Einnahmen und sonstigen Ausgaben trägst du einzelne
+        Posten mit Verwendungszweck und Betrag ein. Vertragskosten kommen
+        automatisch dazu.
       </p>
     </div>
   );
 }
 
-// Zwei Felder (Verwendungszweck, Betrag) und ein Plus-Knopf für variable Gruppen
+// Überschrift mit Summe, Liste der Einzelposten und Eingabezeile
+function EntryBlock({
+  title,
+  hint,
+  total,
+  entries,
+  onAdd,
+  onRemove,
+}: {
+  title: string;
+  hint?: string;
+  total: number;
+  entries: ExpenseEntry[];
+  onAdd: (label: string, amount: number) => void;
+  onRemove: (id: string) => void;
+}) {
+  return (
+    <div>
+      <div className="cost-row">
+        <span className="label">
+          {title}
+          <span className="muted">
+            {" "}
+            · {hint ? `${hint} · ` : ""}gesamt {euro(total)}
+          </span>
+        </span>
+      </div>
+      {entries.map((e) => (
+        <div className="entry-line" key={e.id}>
+          <span className="label">{e.label}</span>
+          <span>{euro(e.amount)}</span>
+          <button
+            className="small-x"
+            title="Posten entfernen"
+            aria-label={`Posten ${e.label} entfernen`}
+            onClick={() => onRemove(e.id)}
+          >
+            ✕
+          </button>
+        </div>
+      ))}
+      <EntryAdder onAdd={onAdd} />
+    </div>
+  );
+}
+
+// Zwei Felder (Verwendungszweck, Betrag) und ein Plus-Knopf
 function EntryAdder({
   onAdd,
 }: {
@@ -379,7 +427,7 @@ function EntryAdder({
     setAmount("");
   }
 
-  function onEnter(e: React.KeyboardEvent) {
+  function onEnter(e: KeyboardEvent) {
     if (e.key === "Enter") {
       e.preventDefault();
       add();
@@ -402,7 +450,12 @@ function EntryAdder({
         onChange={(e) => setAmount(e.target.value)}
         onKeyDown={onEnter}
       />
-      <button type="button" className="primary" onClick={add} aria-label="Posten hinzufügen">
+      <button
+        type="button"
+        className="primary"
+        onClick={add}
+        aria-label="Posten hinzufügen"
+      >
         +
       </button>
     </div>

@@ -28,3 +28,19 @@ export async function searchPlaces(query: string): Promise<GeoResult[]> {
     country: d.address?.country,
   }));
 }
+
+// Land zu Koordinaten ermitteln (z. B. nach dem Einfügen eines Maps-Links)
+export async function reverseCountry(
+  lat: number,
+  lng: number
+): Promise<string | undefined> {
+  try {
+    const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=5&accept-language=de&lat=${lat}&lon=${lng}`;
+    const res = await fetch(url);
+    if (!res.ok) return undefined;
+    const data = (await res.json()) as { address?: { country?: string } };
+    return data.address?.country;
+  } catch {
+    return undefined;
+  }
+}

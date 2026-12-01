@@ -105,15 +105,24 @@ export type GroupLine = {
 export type MonthSummary = {
   ym: string;
   salary: number;
-  other: number;
+  other: number; // regelmäßige sonstige Einnahmen (Feld)
+  incomeEntries: ExpenseEntry[]; // einmalige Einnahmen
+  incomeEntrySum: number;
   income: number;
   groups: GroupLine[];
+  otherExpenseEntries: ExpenseEntry[]; // einmalige sonstige Ausgaben
+  otherExpenseSum: number;
   contractTotal: number;
   expenses: number;
   saldo: number;
 };
 
 export const NO_GROUP = "Ohne Gruppe";
+
+// Interne Namen für einmalige Einnahmen und sonstige Ausgaben
+// (liegen wie variable Posten in expenseEntries)
+export const INCOME_GROUP = "__income__";
+export const OTHER_EXPENSE_GROUP = "__other__";
 
 export function summarizeMonth(
   lib: Library,
@@ -123,6 +132,16 @@ export function summarizeMonth(
   const ym = ymKey(year, month1);
   const salary = pickValue(lib, ym, (p) => p.salary);
   const other = pickValue(lib, ym, (p) => p.otherIncome);
+
+  const incomeEntries = lib.expenseEntries.filter(
+    (e) => e.ym === ym && e.group === INCOME_GROUP
+  );
+  const incomeEntrySum = incomeEntries.reduce((s, e) => s + e.amount, 0);
+
+  const otherExpenseEntries = lib.expenseEntries.filter(
+    (e) => e.ym === ym && e.group === OTHER_EXPENSE_GROUP
+  );
+  const otherExpenseSum = otherExpenseEntries.reduce((s, e) => s + e.amount, 0);
 
   const groupNames = lib.settings.costGroups;
   const variableNames = lib.settings.variableCostGroups;
@@ -171,15 +190,19 @@ export function summarizeMonth(
     });
   }
 
-  const income = salary + other;
-  const expenses = groups.reduce((s, g) => s + g.total, 0);
+  const income = salary + other + incomeEntrySum;
+  const expenses = groups.reduce((s, g) => s + g.total, 0) + otherExpenseSum;
   const contractTotal = groups.reduce((s, g) => s + g.contractSum, 0);
   return {
     ym,
     salary,
     other,
+    incomeEntries,
+    incomeEntrySum,
     income,
     groups,
+    otherExpenseEntries,
+    otherExpenseSum,
     contractTotal,
     expenses,
     saldo: income - expenses,

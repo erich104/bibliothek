@@ -10,9 +10,10 @@ import {
 import "leaflet/dist/leaflet.css";
 import type { DivIcon } from "leaflet";
 import type { Place, PlaceLabel } from "../models/types";
-import { searchPlaces } from "../utils/geocode";
+import { reverseCountry, searchPlaces } from "../utils/geocode";
 import type { GeoResult } from "../utils/geocode";
 import { pinIcon } from "../utils/mapIcons";
+import { parseMapsInput } from "../utils/mapsLink";
 import { placeColor, safeColor } from "../utils/colors";
 import MapFlyTo from "./MapFlyTo";
 import type { FlyTarget } from "./MapFlyTo";
@@ -115,8 +116,32 @@ export default function PlaceForm({
     }
   }
 
+  // Google-Maps-Link oder Koordinaten übernehmen. Gibt true zurück, wenn es einer war.
+  async function applyMapsInput(text: string): Promise<boolean> {
+    const r = parseMapsInput(text);
+    if (r.kind === "none") return false;
+    setResults([]);
+    if (r.kind === "short") {
+      setSearchInfo(
+        "Dieser Link ist ein Kurzlink ohne Koordinaten. Öffne ihn im Browser und kopiere die lange Adresse aus der Adresszeile, oder drücke in Google Maps lange auf den Ort und kopiere die Koordinaten."
+      );
+      return true;
+    }
+    pick(r.lat, r.lng);
+    setFly({ lat: r.lat, lng: r.lng });
+    if (r.name && !name.trim()) setName(r.name);
+    setQuery("");
+    setSearchInfo("Ort aus dem Link übernommen.");
+    if (!country.trim()) {
+      const c = await reverseCountry(r.lat, r.lng);
+      if (c) setCountry((prev) => (prev.trim() ? prev : c));
+    }
+    return true;
+  }
+
   async function doSearch() {
     if (!query.trim()) return;
+    if (await applyMapsInput(query)) return;
     setSearching(true);
     setSearchInfo("");
     setResults([]);
@@ -194,10 +219,17 @@ export default function PlaceForm({
       <h2>{initial ? "Ort bearbeiten" : "Neuer Ort"}</h2>
 
       <label>
-        Ort suchen
+        Ort suchen oder Google-Maps-Link einfügen
         <div className="row">
           <input
-            placeholder="z. B. Lissabon oder Eiffelturm"
+            placeholder="Ort suchen oder Maps-Link einfügen"
+            onPaste={(e) => {
+              const t = e.clipboardData.getData("text");
+              if (parseMapsInput(t).kind !== "none") {
+                e.preventDefault();
+                applyMapsInput(t);
+              }
+            }}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
